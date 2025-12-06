@@ -1,0 +1,73 @@
+
+Reality of building agents today:
+
+	- Start off as POC's
+	- Performance is prioritized over governance (access-control, etc)
+	- Agents are developed with developers having admin privileges across dev/staging environment without RBAC baked-in
+	- Lack of Audit trails: teams cannot trace what data was accessed by agents due to poor data-observability. Not to mention, difficult debugging
+	- Production roll-out becomes difficult because of poor security controls
+
+Agent Governance: (we will accomplish this with Unity Catalog & MLflow)
+
+	- Lifecycle management (building and maintaining agents)
+
+		Separation of duties. Model versioning.
+
+		Tools: Git, schema evolution, CI/CD, containerization, terraform, feature-flags
+
+	- Risk management (protection against common failure modes)
+
+		PII detection (valid outside the LLM domain as well), guardrails (specific to LLM's), compliance controls & monitoring
+
+		Tools: Data quality monitoring such as - schema validation, drift detection, data profiling, anomaly detection
+
+		Retention policies & deletion capabilities too
+
+	- Security (access controls for agents)
+
+		Least privileged access. Encryption, Fine-grained access control, authn/authz
+
+		Tools: SSO Login, API keys, Service principals, Vaults, Credential rotation, Encryption-at-rest, private networks (firewalls)
+
+	- Observability (view all actions taken by agents)
+
+		Full traceability of agent-actions via comprehensive logs for compliance
+
+		Tools: OTel, experiment tracking, distributed tracing, inference logging, data-lineage, model-lineage, alerting
+
+	Note: These governance principles apply across the entire agent lifecycle:
+	- Preparing data (VectorDB's)
+	- Building agents (prompt engineering, LLM selection)
+	- Evaluate agents (LLM judges, tracing, evaluation against proprietary dataset)
+	- Deploy agents (Agent serving, MLOps, Lineage)
+
+Unity Catalog
+
+	Centralized data catalog in Databricks that provides:
+	- access control
+	- auditing
+	- lineage
+	- data quality monitornig
+	across all workspaces (where users collaborate via code, models, notebooks, dashboards & files)
+
+	Databricks uses two primary securable objects to store and access data:
+	- Tables (for structured data)
+	- Volumes (non-tabular)
+
+	We can then create governed vector databases from both tables (vector columns) and volumes (vector indexes) using databricks vector search
+
+	Each schema in databricks can contain:
+	- Tables
+	- Views
+	- Volumes
+	- Functions (saved logic that returns values)
+	- Models (AI models packaged with MLflow)
+
+Agent Authentication
+
+	2 types:
+
+	- Manual authentication: We pre-create a service-principal for the agent with required resources. No dynamic permission changes allowed. Simplifies the model, and also centralizes the identity management within the enterprise
+
+	- On-behalf-of-user authentication: Agent uses end-user credentials (i.e., whoever called the agent). Used specifically for sensitive data access on behalf-of-the-user
+
